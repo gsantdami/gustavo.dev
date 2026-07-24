@@ -1,0 +1,93 @@
+<div class="relative">
+  <label for="site-search" class="sr-only">Search articles</label>
+  <input
+    id="site-search"
+    type="search"
+    placeholder="search..."
+    autocomplete="off"
+    class="h-8 w-28 rounded-sm border border-[var(--color-border)] bg-transparent px-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)] focus:w-40 focus:border-[var(--color-text)] sm:w-32 sm:focus:w-48"
+  />
+  <div
+    id="search-results"
+    class="absolute right-0 top-full z-50 mt-1 hidden max-h-80 w-72 overflow-y-auto rounded-sm border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm"
+    role="listbox"
+    aria-label="Search results"
+  ></div>
+</div>
+
+<script>
+  import Fuse from 'fuse.js';
+
+  interface SearchItem {
+    title: string;
+    description: string;
+    slug: string;
+    tags: string[];
+    content: string;
+  }
+
+  const input = document.getElementById('site-search') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('search-results');
+  let fuse: Fuse<SearchItem> | null = null;
+
+  async function initSearch() {
+    try {
+      const response = await fetch('/search.json');
+      const data: SearchItem[] = await response.json();
+      fuse = new Fuse(data, {
+        keys: ['title', 'description', 'tags', 'content'],
+        threshold: 0.35,
+        ignoreLocation: true,
+      });
+    } catch {
+      /* search unavailable offline */
+    }
+  }
+
+  function renderResults(items: SearchItem[]) {
+    if (!resultsEl) return;
+    if (!items.length) {
+      resultsEl.innerHTML = '<p class="p-3 text-sm text-[var(--color-muted)]">no results</p>';
+      resultsEl.classList.remove('hidden');
+      return;
+    }
+
+    resultsEl.innerHTML = items
+      .slice(0, 8)
+      .map(
+        (item) => `
+        <a href="/blog/${item.slug}" class="block border-b border-[var(--color-border)] p-3 no-underline last:border-b-0 hover:bg-[var(--color-bg)]" role="option">
+          <span class="block text-sm text-[var(--color-text)]">${item.title}</span>
+          <span class="mt-1 block text-xs text-[var(--color-muted)]">${item.description}</span>
+        </a>`
+      )
+      .join('');
+    resultsEl.classList.remove('hidden');
+  }
+
+  input?.addEventListener('input', () => {
+    const query = input.value.trim();
+    if (!query || !fuse) {
+      resultsEl?.classList.add('hidden');
+      return;
+    }
+    const results = fuse.search(query).map((result) => result.item);
+    renderResults(results);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!resultsEl || !input) return;
+    if (!resultsEl.contains(event.target as Node) && event.target !== input) {
+      resultsEl.classList.add('hidden');
+    }
+  });
+
+  input?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      input.value = '';
+      resultsEl?.classList.add('hidden');
+    }
+  });
+
+  initSearch();
+</script>

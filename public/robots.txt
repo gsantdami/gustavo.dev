@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gust4vo.sh/sitemap-index.xml

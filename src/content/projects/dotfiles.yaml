@@ -1,0 +1,7 @@
+name: torrent searcher
+description: Terminal-based torrent search client written in C with a fast and intuitive TUI.
+technologies: [C, torrent, cli, tui, linux, downloader]
+github: https://github.com/gsantdami/ssh-torrent
+status: active
+featured: true
+order: 1

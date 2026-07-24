@@ -1,0 +1,24 @@
+---
+interface Props {
+  postCount: number;
+  tagCount: number;
+  projectCount: number;
+}
+
+const { postCount, tagCount, projectCount } = Astro.props;
+---
+
+<section class="grid grid-cols-3 gap-4 border-y border-[var(--color-border)] py-4 text-center text-sm">
+  <div>
+    <p class="text-lg font-semibold text-[var(--color-text)]">{postCount}</p>
+    <p class="text-[var(--color-muted)]">posts</p>
+  </div>
+  <div>
+    <p class="text-lg font-semibold text-[var(--color-text)]">{tagCount}</p>
+    <p class="text-[var(--color-muted)]">tags</p>
+  </div>
+  <div>
+    <p class="text-lg font-semibold text-[var(--color-text)]">{projectCount}</p>
+    <p class="text-[var(--color-muted)]">projects</p>
+  </div>
+</section>

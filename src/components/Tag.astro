@@ -1,0 +1,19 @@
+---
+interface Props {
+  tag: string;
+  size?: 'sm' | 'md';
+}
+
+const { tag, size = 'md' } = Astro.props;
+const sizeClass = size === 'sm' ? 'text-xs px-2 py-0.5' : 'text-sm px-2.5 py-1';
+---
+
+<a
+  href={`/tags/${tag}`}
+  class:list={[
+    'inline-block rounded-sm border border-[var(--color-border)] text-[var(--color-muted)] no-underline transition-colors hover:border-[var(--color-text)] hover:text-[var(--color-text)]',
+    sizeClass,
+  ]}
+>
+  #{tag}
+</a>

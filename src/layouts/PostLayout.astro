@@ -1,0 +1,183 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import BackToTop from '../components/BackToTop.astro';
+import TOC from '../components/TOC.astro';
+import Tag from '../components/Tag.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { formatDate, formatDateISO } from '../utils/formatDate';
+import { getReadingTime, formatReadingTime } from '../utils/readingTime';
+import { getCanonical } from '../utils/seo';
+import type { TocHeading } from '../utils/toc';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  tags: string[];
+  slug: string;
+  body: string;
+  headings: TocHeading[];
+  related: Array<{ title: string; slug: string; date: Date }>;
+}
+
+const { title, description, date, tags, slug, body, headings, related } = Astro.props;
+const readingTime = getReadingTime(body);
+const canonical = getCanonical(`/blog/${slug}`);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  type="article"
+  publishedTime={formatDateISO(date)}
+  tags={tags}
+>
+  <ReadingProgress />
+  <Breadcrumb
+    items={[
+      { label: 'home', href: '/' },
+      { label: 'blog', href: '/blog' },
+      { label: title, href: `/blog/${slug}` },
+    ]}
+  />
+
+  <article>
+    <header class="mb-8 border-b border-[var(--color-border)] pb-6">
+      <h1 class="article-title-serif">{title}</h1>
+      <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted)]">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span>·</span>
+        <span>{formatReadingTime(readingTime)}</span>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {tags.map((tag) => <Tag tag={tag} size="sm" />)}
+      </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="/blog" class="btn-ghost" id="back-link">← back</a>
+        <button type="button" class="btn-ghost" id="copy-link-btn">copy link</button>
+        <button type="button" class="btn-ghost" id="share-btn">share</button>
+      </div>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <div class="prose-blog" data-article-content>
+        <slot />
+      </div>
+      <aside class="hidden lg:block">
+        <div class="sticky top-6">
+          <TOC headings={headings} />
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="mt-12 border-t border-[var(--color-border)] pt-8">
+        <h2 class="section-label mb-4">Related</h2>
+        <div>
+          {related.map((post, index) => (
+            <ArticleCard
+              index={related.length - index}
+              title={post.title}
+              slug={post.slug}
+              date={post.date}
+            />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <BackToTop />
+</BaseLayout>
+
+<script>
+  const backLink = document.getElementById('back-link');
+  const copyBtn = document.getElementById('copy-link-btn');
+  const shareBtn = document.getElementById('share-btn');
+
+  backLink?.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = '/blog';
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '/blog';
+      }
+    }
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      copyBtn.textContent = 'copied!';
+      setTimeout(() => {
+        copyBtn.textContent = 'copy link';
+      }, 1500);
+    } catch {
+      copyBtn.textContent = 'failed';
+    }
+  });
+
+  shareBtn?.addEventListener('click', async () => {
+    if (navigator.share) {
+      await navigator.share({ title: document.title, url: window.location.href });
+      return;
+    }
+    copyBtn?.click();
+  });
+</script>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('pre').forEach((pre) => {
+      if (pre.querySelector('.code-copy-btn')) return;
+
+      const code = pre.querySelector('code');
+      const language = code?.className.match(/language-(\w+)/)?.[1] ?? 'code';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper relative my-4';
+
+      const header = document.createElement('div');
+      header.className =
+        'flex items-center justify-between rounded-t-sm bg-[#0f172a] px-3 py-2 text-xs uppercase tracking-wide text-zinc-400';
+      header.innerHTML = `<span>${language}</span>`;
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'code-copy-btn text-zinc-300 hover:text-white';
+      button.textContent = 'copy';
+      button.addEventListener('click', async () => {
+        const text = code?.textContent ?? pre.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = 'copied';
+          setTimeout(() => {
+            button.textContent = 'copy';
+          }, 1500);
+        } catch {
+          button.textContent = 'error';
+        }
+      });
+
+      header.appendChild(button);
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(header);
+      wrapper.appendChild(pre);
+      pre.classList.add('!mt-0', '!rounded-t-none');
+    });
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import ExternalLinkIcon from './ExternalLinkIcon.astro';
+import { formatDate } from '../utils/formatDate';
+
+interface Props {
+  index: number;
+  title: string;
+  slug: string;
+  date: Date;
+  isNew?: boolean;
+}
+
+const { index, title, slug, date, isNew = false } = Astro.props;
+const padded = String(index).padStart(2, '0');
+---
+
+<article class="group border-b border-[var(--color-border)] py-4 last:border-b-0">
+  <a href={`/blog/${slug}`} class="flex items-start gap-4 no-underline">
+    <span class="w-8 shrink-0 text-sm text-[var(--color-muted)]">{padded}</span>
+    <div class="min-w-0 flex-1">
+      <h3 class="flex flex-wrap items-center gap-2 text-base font-medium text-[var(--color-text)] group-hover:underline">
+        <span>{title}</span>
+        {isNew && (
+          <span class="rounded-sm bg-[var(--color-text)] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[var(--color-bg)]">
+            new
+          </span>
+        )}
+      </h3>
+      <time datetime={date.toISOString()} class="mt-1 block text-xs text-[var(--color-muted)]">
+        {formatDate(date)}
+      </time>
+    </div>
+    <ExternalLinkIcon class="mt-1 shrink-0 opacity-40 transition-opacity group-hover:opacity-100" />
+  </a>
+</article>

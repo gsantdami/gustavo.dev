@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import type { TocHeading } from '../../utils/toc';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+
+  return Promise.all(
+    posts.map(async (post) => {
+      const { headings: astroHeadings } = await render(post);
+      return {
+        params: { slug: post.id },
+        props: { post, astroHeadings },
+      };
+    })
+  );
+}
+
+interface Props {
+  post: Awaited<ReturnType<typeof getCollection<'blog'>>>[number];
+  astroHeadings: Array<{ depth: number; slug: string; text: string }>;
+}
+
+const { post, astroHeadings } = Astro.props;
+const { Content } = await render(post);
+
+const headings: TocHeading[] = astroHeadings
+  .filter((heading) => heading.depth >= 2 && heading.depth <= 4)
+  .map((heading) => ({
+    id: heading.slug,
+    text: heading.text,
+    level: heading.depth,
+  }));
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const related = allPosts
+  .filter((item) => item.id !== post.id)
+  .filter((item) => item.data.tags.some((tag) => post.data.tags.includes(tag)))
+  .slice(0, 3)
+  .map((item) => ({
+    title: item.data.title,
+    slug: item.id,
+    date: item.data.date,
+  }));
+---
+
+<PostLayout
+  title={post.data.title}
+  description={post.data.description}
+  date={post.data.date}
+  tags={post.data.tags}
+  slug={post.id}
+  body={post.body ?? ''}
+  headings={headings}
+  related={related}
+>
+  <Content />
+</PostLayout>

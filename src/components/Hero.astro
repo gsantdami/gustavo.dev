@@ -1,0 +1,24 @@
+---
+import ExternalLinkIcon from './ExternalLinkIcon.astro';
+import { SITE } from '../utils/site';
+---
+
+<section id="about" class="terminal-box flex min-h-[280px] flex-col justify-between">
+  <div>
+    <p class="text-sm text-blue-400">$ cat ~/about</p>
+    <div class="mt-4 space-y-2 text-sm leading-relaxed text-zinc-100 sm:text-[15px]">
+      <p class="text-base font-medium text-white">{SITE.author.toLowerCase()}</p>
+      <p>cybersecurity researcher — eits</p>
+      <p>bachelor information systems — usp</p>
+      <p>linux, cloud, ctf's, automations and cybersecurity analysis</p>
+      <p class="cursor-blink text-zinc-400">Python · C · Typescript · SQL</p>
+    </div>
+  </div>
+  <div id="contact" class="mt-8 flex items-center justify-between gap-4 border-t border-zinc-800 pt-4">
+    <span class="text-sm text-zinc-400">wanna talk?</span>
+    <a href={`mailto:${SITE.email}`} class="btn border-white bg-white text-black hover:bg-transparent hover:text-white">
+      contact
+      <ExternalLinkIcon />
+    </a>
+  </div>
+</section>

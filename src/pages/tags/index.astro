@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Tag from '../../components/Tag.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<BaseLayout title="Tags" description="Browse blog posts by tag.">
+  <header class="mb-8">
+    <p class="section-label">tags</p>
+    <h1 class="article-title-serif mt-3">All tags</h1>
+  </header>
+
+  <div class="flex flex-wrap gap-3">
+    {tags.map((tag) => <Tag tag={tag} />)}
+  </div>
+</BaseLayout>

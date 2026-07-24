@@ -1,0 +1,39 @@
+---
+import ExternalLinkIcon from './ExternalLinkIcon.astro';
+
+interface Props {
+  name: string;
+  description: string;
+  technologies: string[];
+  github?: string;
+  demo?: string;
+  status: string;
+}
+
+const { name, description, technologies, github, demo, status } = Astro.props;
+---
+
+<article class="rounded-md border border-[var(--color-border)] p-4 transition-all duration-200 hover:border-[var(--color-muted)] hover:-translate-y-0.5 hover:shadow-md">
+  <div class="flex items-start justify-between gap-3">
+    <h3 class="font-medium text-[var(--color-text)]">{name}</h3>
+    <span class="text-xs uppercase text-[var(--color-muted)]">{status}</span>
+  </div>
+  <p class="mt-2 text-sm text-[var(--color-muted)]">{description}</p>
+  <p class="mt-3 text-xs text-[var(--color-muted)]">{technologies.join(' · ')}</p>
+  <div class="mt-4 flex gap-3 text-sm">
+    {
+      github && (
+        <a href={github} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 no-underline">
+          github <ExternalLinkIcon />
+        </a>
+      )
+    }
+    {
+      demo && (
+        <a href={demo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 no-underline">
+          demo <ExternalLinkIcon />
+        </a>
+      )
+    }
+  </div>
+</article>

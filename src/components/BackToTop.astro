@@ -1,0 +1,21 @@
+<button
+  id="back-to-top"
+  type="button"
+  class="fixed bottom-6 right-6 hidden rounded-sm border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text)] shadow-sm transition-opacity"
+  aria-label="Back to top"
+>
+  ↑ top
+</button>
+
+<script>
+  const button = document.getElementById('back-to-top');
+
+  window.addEventListener('scroll', () => {
+    if (!button) return;
+    button.classList.toggle('hidden', window.scrollY < 400);
+  }, { passive: true });
+
+  button?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>

@@ -1,0 +1,13 @@
+---
+import { SITE } from '../utils/site';
+---
+
+<footer class="mt-12 border-t border-[var(--color-border)] pt-6 text-sm text-[var(--color-muted)]">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p>{new Date().getFullYear()} {SITE.name}</p>
+    <div class="flex flex-wrap items-center gap-4">
+      <span>v{SITE.version}</span>
+      <span>updated {SITE.lastUpdated}</span>
+    </div>
+  </div>
+</footer>

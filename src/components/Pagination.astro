@@ -1,0 +1,48 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+}
+
+const { currentPage, totalPages, baseUrl } = Astro.props;
+
+const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+---
+
+{
+  totalPages > 1 && (
+    <nav class="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+      {
+        currentPage > 1 && (
+          <a href={`${baseUrl}${currentPage - 1 === 1 ? '' : `?page=${currentPage - 1}`}`} class="btn-ghost">
+            ← prev
+          </a>
+        )
+      }
+      {
+        pages.map((page) => (
+          <a
+            href={`${baseUrl}${page === 1 ? '' : `?page=${page}`}`}
+            class:list={[
+              'inline-flex h-8 w-8 items-center justify-center rounded-sm border text-sm no-underline',
+              page === currentPage
+                ? 'border-[var(--color-text)] bg-[var(--color-text)] text-[var(--color-bg)]'
+                : 'border-[var(--color-border)] text-[var(--color-muted)] hover:border-[var(--color-text)] hover:text-[var(--color-text)]',
+            ]}
+            aria-current={page === currentPage ? 'page' : undefined}
+          >
+            {page}
+          </a>
+        ))
+      }
+      {
+        currentPage < totalPages && (
+          <a href={`${baseUrl}?page=${currentPage + 1}`} class="btn-ghost">
+            next →
+          </a>
+        )
+      }
+    </nav>
+  )
+}
